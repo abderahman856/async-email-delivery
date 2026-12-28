@@ -1,70 +1,60 @@
-from typing import Literal
-from fastapi import APIRouter, Response, status
-from pydantic import BaseModel, EmailStr, Field, field_validator
-
-router = APIRouter(prefix="/emails", tags=["emails"])
-
-class EmailRequest(BaseModel):
-    sender: EmailStr
-    recipient: EmailStr
-    subject: str = Field(min_length=1, max_length=150)
-    body: str = Field(min_length=10)
-    priority: Literal["low", "medium", "high"]
-
-    @field_validator("subject", "body")
-    def validate_text(cls, value):
-        value = value.strip()
-
-        if not value:
-            raise ValueError("This fields cannot contain any spaces")
-
-        return value
+from fastapi import FastAPI, APIRouter
+from app.schemas.email_request_model import EmailRequest
+from app.schemas.email_update_model import EmailUpdate
+from app.core.connection import create_email, get_emails, update_email, delete_email
 
 
-class EmailUpdate(BaseModel):
-    subject: str = Field(min_length=1, max_length=150)
+router = APIRouter()
 
+@router.get("/emails")
+def get_emails_endpoint():
 
-    
+    emails = get_emails()
 
-
-@router.post("/emails", status_code=status.HTTP_201_CREATED)
-def create_email(email: EmailRequest):
     return {
-        "message": "Email created successfully",
-        "email": email,
+        "message" : "You've successfully retrieved all the emails",
+        "emails" : emails
     }
- 
 
-
-@router.get("/emails", status_code=status.HTTP_200_OK)
-def get_emails():
+@router.get("/email")
+def specific_email(email_id: int):
+    get_email = email_id
     return {
-        "message": "You retrieved the emails successfully",
+        "message" : "You've succesfully get back the email you asked for",
+        "email" : get_email
     }
 
 
+@router.post("/email")
+def create_email_ednpoint(email: EmailRequest):
 
-@router.get("/emails/{email_id}", status_code=status.HTTP_200_OK)
-def specific_email(email_id):
+    create_email(email)
+
     return {
-        "message" : "you get back your email",
-        "email_id" : email_id
+        "message" : "You've created a new eamail",
+        "email": email
+    }
+
+
+@router.patch("/emails/{email_id}")
+def update_email_endpoint(email_id: int, email: EmailUpdate):
+
+    updated_email = update_email(email_id, email)
+
+    return {
+        "message": "You've updated your email",
+        "email": updated_email
     }
 
 
 
-@router.delete("/emails/{email_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_email( email_id: int):
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/emails{email_id}")
+def delete_email_endpoint(email_id):
 
+    deleted_email = delete_email(email_id)
 
-@router.patch("/emails/{email_id}", status_code=status.HTTP_200_OK)
-def update_email(email_id: int, email: EmailUpdate):
     return {
-        "message": "You updated your email",
-        "email_id": email_id,
-        "updated_data": email
+        "Message" : "You've deleted your message",
+        "email" : deleted_email
     }
-
 

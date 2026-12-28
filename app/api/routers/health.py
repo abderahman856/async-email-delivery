@@ -1,7 +1,8 @@
-from fastapi import APIRouter
+from fastapi import FastAPI, APIRouter
 
 router = APIRouter()
 
 @router.get("/health")
-def health_check():
-    return {"status": "The application is healthy"}
+def check_health():
+    return {"message": "The application is running successfully"}
+

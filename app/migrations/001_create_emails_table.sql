@@ -1,0 +1,10 @@
+CREATE TABLE emails (
+    id SERIAL PRIMARY KEY,
+    sender VARCHAR(255) NOT NULL,
+    recipient VARCHAR(255) NOT NULL,
+    subject VARCHAR(150) NOT NULL,
+    body TEXT NOT NULL,
+    priority VARCHAR(10) NOT NULL DEFAULT 'low',
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
